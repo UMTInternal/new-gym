@@ -32,7 +32,10 @@ exports.signin = async (req, res) => {
     if (!username || !password) {
       return res.status(400).send({ message: "Username and password are required" });
     }
-    const user = await User.findOne({ username }).populate("roles", "-__v");
+    const credential = username.trim();
+    const user = await User.findOne({
+      $or: [{ username: credential }, { email: credential }],
+    }).populate("roles", "-__v");
     if (!user) {
       return res.status(404).send({ message: "User Not found." });
     }

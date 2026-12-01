@@ -13,7 +13,7 @@ import { api, errorMessage, setAuthToken } from "../../../utils/api";
 // ----------------------------------------------------------------------
 
 const LoginSchema = Yup.object().shape({
-  username: Yup.string().trim().required("Username is required"),
+  username: Yup.string().trim().required("Username or email is required"),
   password: Yup.string().required("Password is required"),
 });
 
@@ -68,7 +68,7 @@ export default function LoginForm() {
             inputRef={usernameRef}
             autoComplete="username"
             type="text"
-            label="Username"
+            label="Username or Email"
             {...getFieldProps("username")}
             error={Boolean(touched.username && errors.username)}
             helperText={touched.username && errors.username}
