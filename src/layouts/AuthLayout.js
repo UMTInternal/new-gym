@@ -32,7 +32,7 @@ AuthLayout.propTypes = {
 export default function AuthLayout({ children }) {
   return (
     <HeaderStyle>
-      <Logo sx={{ height: "40px", width: "100px" }} />
+      <Logo sx={{ height: 40 }} />
 
       <Typography
         variant="body2"

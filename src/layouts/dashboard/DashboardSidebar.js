@@ -93,7 +93,7 @@ export default function DashboardSidebar({ isOpenSidebar, isDesktopExpanded, onC
             <Iconify icon={collapsed ? "eva:menu-outline" : "eva:arrow-back-outline"} width={20} height={20} />
           </IconButton>
         </Tooltip>
-        {!collapsed && <Logo sx={{ height: 44, filter: "brightness(0) invert(1)" }} />}
+        {!collapsed && <Logo inverse sx={{ height: 38 }} />}
       </Box>
 
       <Box sx={{ mb: 2, mx: collapsed ? 0 : 2.5 }}>
