@@ -13,11 +13,11 @@ export default function Logo({ sx, inverse = false }) {
 
   return (
     <RouterLink to="/" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
-      <Box sx={{ display: "inline-flex", alignItems: "center", gap: 1.25, ...sx }}>
+      <Box sx={{ display: "inline-flex", alignItems: "center", gap: 1, ...sx }}>
         <Box
           component="svg"
           viewBox="0 0 44 44"
-          sx={{ width: 34, height: 34, flexShrink: 0 }}
+          sx={{ width: 30, height: 30, flexShrink: 0 }}
           fill="none"
           aria-hidden="true"
         >
@@ -32,8 +32,8 @@ export default function Logo({ sx, inverse = false }) {
           component="span"
           sx={{
             fontWeight: 800,
-            fontSize: "1.125rem",
-            letterSpacing: "0.04em",
+            fontSize: "0.98rem",
+            letterSpacing: "0.03em",
             lineHeight: 1,
             color: primary,
             whiteSpace: "nowrap",

@@ -36,13 +36,32 @@ const CalendarStyle = styled(Box)(({ theme }) => ({
     borderRadius: theme.shape.borderRadius,
     color: theme.palette.text.primary,
     backgroundColor: theme.palette.background.paper,
-    borderColor: theme.palette.grey[500_32],
+    border: `1px solid ${theme.palette.grey[500_32]}`,
+    transition: theme.transitions.create(["background-color", "color", "border-color"], {
+      duration: theme.transitions.duration.shortest,
+    }),
   },
-  "& .fc .fc-button:hover": { backgroundColor: theme.palette.action.hover },
+  "& .fc .fc-button-group > .fc-button:hover, & .fc .fc-button-group > .fc-button:focus": {
+    zIndex: 2,
+  },
+  "& .fc .fc-button:not(:disabled):hover, & .fc .fc-button-primary:not(:disabled):hover": {
+    color: theme.palette.primary.dark,
+    backgroundColor: alpha(theme.palette.primary.main, 0.1),
+    borderColor: alpha(theme.palette.primary.main, 0.48),
+  },
+  "& .fc .fc-button:not(:disabled):focus-visible": {
+    outline: `2px solid ${alpha(theme.palette.primary.main, 0.35)}`,
+    outlineOffset: 1,
+  },
   "& .fc .fc-button-primary:not(:disabled).fc-button-active, & .fc .fc-button-primary:not(:disabled):active": {
     color: theme.palette.common.white,
     backgroundColor: theme.palette.primary.main,
     borderColor: theme.palette.primary.main,
+  },
+  "& .fc .fc-button-primary:not(:disabled).fc-button-active:hover": {
+    color: theme.palette.common.white,
+    backgroundColor: theme.palette.primary.dark,
+    borderColor: theme.palette.primary.dark,
   },
   "& .fc .fc-button-primary:disabled": {
     opacity: 1,
@@ -52,8 +71,17 @@ const CalendarStyle = styled(Box)(({ theme }) => ({
   },
   "& .fc .fc-col-header-cell-cushion": { ...theme.typography.subtitle2, padding: theme.spacing(1, 0) },
   "& .fc .fc-daygrid-day-number": { ...theme.typography.body2, padding: theme.spacing(1) },
+  "& .fc .fc-daygrid-day": { cursor: "pointer", transition: "background-color 120ms ease" },
+  "& .fc .fc-daygrid-day:hover": { backgroundColor: alpha(theme.palette.primary.main, 0.04) },
   "& .fc a": { color: "inherit", textDecoration: "none" },
-  "& .fc .fc-event": { borderRadius: 6, padding: "1px 4px", cursor: "pointer", fontSize: 12 },
+  "& .fc .fc-event": {
+    borderRadius: 6,
+    padding: "2px 6px",
+    cursor: "pointer",
+    fontSize: 12,
+    transition: "filter 120ms ease, box-shadow 120ms ease",
+  },
+  "& .fc .fc-event:hover": { filter: "brightness(0.92)", boxShadow: theme.shadows[2] },
   "& .fc .fc-daygrid-event-dot": { borderColor: theme.palette.primary.main },
   [theme.breakpoints.down("sm")]: {
     "& .fc .fc-toolbar": { flexDirection: "column", alignItems: "stretch" },
