@@ -352,7 +352,7 @@ export default function Attendance() {
   const dateLabel = isToday ? `Today, ${format(parseDay(date), "EEEE d MMMM")}` : format(parseDay(date), "EEEE d MMMM yyyy");
 
   return (
-    <Page title="Attendance | Pocket Gym">
+    <Page title="Attendance | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Attendance"

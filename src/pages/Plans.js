@@ -114,7 +114,7 @@ export default function Plans() {
   ) : null;
 
   return (
-    <Page title="Membership plans | Pocket Gym">
+    <Page title="Membership plans | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Membership plans"

@@ -207,7 +207,7 @@ export default function MemberProfile() {
 
   if (loading) {
     return (
-      <Page title="Member | Pocket Gym">
+      <Page title="Member | Ultra Gym">
         <Container maxWidth="xl">
           <Skeleton variant="rectangular" height={180} sx={{ borderRadius: 2, mb: 3 }} />
           <Skeleton variant="rectangular" height={320} sx={{ borderRadius: 2 }} />
@@ -218,7 +218,7 @@ export default function MemberProfile() {
 
   if (!member) {
     return (
-      <Page title="Member | Pocket Gym">
+      <Page title="Member | Ultra Gym">
         <Container maxWidth="xl">
           <Alert severity="error" action={<Button component={RouterLink} to="/dashboard/members">Back to members</Button>}>
             {error || "Member not found"}
@@ -280,7 +280,7 @@ export default function MemberProfile() {
   ];
 
   return (
-    <Page title={`${fullName(member)} | Pocket Gym`}>
+    <Page title={`${fullName(member)} | Ultra Gym`}>
       <Container maxWidth="xl">
         <Breadcrumbs sx={{ mb: 2 }}>
           <Link component={RouterLink} to="/dashboard/members" underline="hover" color="inherit">

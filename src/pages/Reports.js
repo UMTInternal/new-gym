@@ -602,7 +602,7 @@ export default function Reports() {
   };
 
   return (
-    <Page title="Reports | Pocket Gym">
+    <Page title="Reports | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Reports"

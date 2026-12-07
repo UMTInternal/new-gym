@@ -182,7 +182,7 @@ export default function SportTypes() {
   }
 
   return (
-    <Page title="Sport Types | Pocket Gym">
+    <Page title="Sport Types | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Sport types"

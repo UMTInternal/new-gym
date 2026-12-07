@@ -109,7 +109,7 @@ export default function Coupons() {
   ) : null;
 
   return (
-    <Page title="Coupons | Pocket Gym">
+    <Page title="Coupons | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Coupons & offers"

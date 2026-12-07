@@ -117,7 +117,7 @@ export default function Branches() {
   };
 
   return (
-    <Page title="Multi-Branch | Pocket Gym">
+    <Page title="Multi-Branch | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Multi-Branch Management"

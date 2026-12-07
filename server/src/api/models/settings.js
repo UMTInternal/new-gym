@@ -4,7 +4,7 @@ const mongoose = require("mongoose");
 const SettingsSchema = new mongoose.Schema(
   {
     _id: { type: String, default: "gym" },
-    gymName: { type: String, trim: true, default: "Pocket Gym" },
+    gymName: { type: String, trim: true, default: "Ultra Gym" },
     address: { type: String, trim: true, default: "" },
     phone: { type: String, trim: true, default: "" },
     email: { type: String, trim: true, default: "" },

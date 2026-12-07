@@ -196,7 +196,7 @@ export default function Reminders() {
   const kind = KINDS.find((k) => k.value === tab);
 
   return (
-    <Page title="Reminders | Pocket Gym">
+    <Page title="Reminders | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader title="Reminders" subtitle="Renewal, expiry and payment reminders to send today, with ready-made messages" />
         {error && (

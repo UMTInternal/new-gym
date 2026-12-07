@@ -214,7 +214,7 @@ export default function AccessDevices() {
   );
 
   return (
-    <Page title="Access devices | Pocket Gym">
+    <Page title="Access devices | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Access devices"

@@ -65,7 +65,7 @@ export default function Corporates() {
   ) : null;
 
   return (
-    <Page title="Corporate accounts | Pocket Gym">
+    <Page title="Corporate accounts | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader title="Corporate accounts" subtitle="Companies whose employees train here, with their discount and contract" actions={newButton} />
         {error && (

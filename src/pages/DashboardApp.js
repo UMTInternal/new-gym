@@ -146,7 +146,7 @@ export default function DashboardApp() {
   ].filter(Boolean);
 
   return (
-    <Page title="Dashboard | Pocket Gym">
+    <Page title="Dashboard | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader title={`${greeting()}, ${user?.username || "there"}`} subtitle="Here's what's happening at the gym." />
         {error && (

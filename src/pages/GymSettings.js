@@ -116,7 +116,7 @@ export default function GymSettings() {
   })() : null;
 
   return (
-    <Page title="Gym settings | Pocket Gym">
+    <Page title="Gym settings | Ultra Gym">
       <Container maxWidth="md">
         <PageHeader title="Gym settings" subtitle="Business details, tax and billing, and membership rules" />
         {error && (

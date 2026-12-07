@@ -211,7 +211,7 @@ export default function MemberPortal() {
 
   if (loading) {
     return (
-      <Page title="My membership | Pocket Gym">
+      <Page title="My membership | Ultra Gym">
         <Container maxWidth="lg">
           <Skeleton variant="rectangular" height={140} sx={{ borderRadius: 2, mb: 3 }} />
           <Skeleton variant="rectangular" height={320} sx={{ borderRadius: 2 }} />
@@ -222,7 +222,7 @@ export default function MemberPortal() {
 
   if (!data) {
     return (
-      <Page title="My membership | Pocket Gym">
+      <Page title="My membership | Ultra Gym">
         <Container maxWidth="lg">
           <Alert severity="error">{error || "Could not load your membership"}</Alert>
         </Container>
@@ -276,7 +276,7 @@ export default function MemberPortal() {
   ];
 
   return (
-    <Page title="My membership | Pocket Gym">
+    <Page title="My membership | Ultra Gym">
       <Container maxWidth="lg">
         <Card sx={{ p: 3, mb: 3 }}>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={3} alignItems={{ sm: "center" }}>

@@ -42,7 +42,7 @@ export default function Settings() {
   };
 
   return (
-    <Page title="Settings | Pocket Gym">
+    <Page title="Settings | Ultra Gym">
       <Container maxWidth="md">
         <PageHeader title="Settings" subtitle="Manage your sign-in details" />
         <Stack spacing={3}>

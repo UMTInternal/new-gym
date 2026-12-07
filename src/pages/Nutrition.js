@@ -90,7 +90,7 @@ export default function Nutrition() {
   ];
 
   return (
-    <Page title="Diet & Nutrition | Pocket Gym">
+    <Page title="Diet & Nutrition | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Diet & Nutrition"

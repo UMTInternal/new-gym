@@ -117,7 +117,7 @@ export default function Marketing() {
   };
 
   return (
-    <Page title="Marketing & Retention | Pocket Gym">
+    <Page title="Marketing & Retention | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Marketing & Member Retention"

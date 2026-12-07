@@ -126,7 +126,7 @@ export default function Members() {
   );
 
   return (
-    <Page title="Members | Pocket Gym">
+    <Page title="Members | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Members"

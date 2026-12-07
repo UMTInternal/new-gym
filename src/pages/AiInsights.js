@@ -88,7 +88,7 @@ export default function AiInsights() {
   const fc = insights?.revenueForecast || {};
 
   return (
-    <Page title="AI Insights & Copilots | Pocket Gym">
+    <Page title="AI Insights & Copilots | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="AI-Powered Insights & Coaching Drafts"

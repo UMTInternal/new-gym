@@ -98,7 +98,7 @@ async function seedDemo() {
       code: "HQ-DEMO",
       address: "100 MG Road, Central Business District",
       phone: "+91 98000 11100",
-      email: "hq@pocketgym.local",
+      email: "hq@ultragym.local",
       taxNumber: "29ABCDE1234F1Z5",
       manager: adminUser?._id,
       operatingHours: hqHours,
@@ -114,7 +114,7 @@ async function seedDemo() {
       code: "WS-DEMO",
       address: "42 Indiranagar 100ft Rd",
       phone: "+91 98000 22200",
-      email: "west@pocketgym.local",
+      email: "west@ultragym.local",
       operatingHours: hqHours,
       allowCrossBranchMembers: true,
       isHeadquarters: false,
@@ -129,11 +129,11 @@ async function seedDemo() {
 
   const tVikram = await findOrCreate(
     Trainer,
-    { email: "vikram.demo@pocketgym.local" },
+    { email: "vikram.demo@ultragym.local" },
     {
       firstName: "Vikram",
       lastName: "Rao",
-      email: "vikram.demo@pocketgym.local",
+      email: "vikram.demo@ultragym.local",
       phoneNumber: 9811112201,
       gender: "male",
       birthday: new Date("1991-04-14"),
@@ -147,11 +147,11 @@ async function seedDemo() {
   );
   const tAnanya = await findOrCreate(
     Trainer,
-    { email: "ananya.demo@pocketgym.local" },
+    { email: "ananya.demo@ultragym.local" },
     {
       firstName: "Ananya",
       lastName: "Verma",
-      email: "ananya.demo@pocketgym.local",
+      email: "ananya.demo@ultragym.local",
       phoneNumber: 9811112202,
       gender: "female",
       birthday: new Date("1993-08-22"),
@@ -185,11 +185,11 @@ async function seedDemo() {
   const today = new Date();
   const bdayToday = new Date(1995, today.getMonth(), today.getDate());
   const DEMO_MEMBERS = [
-    { firstName: "Aarav", lastName: "Sharma", phoneNumber: 9820001001, email: "aarav.demo@pocketgym.local", gender: "male", cin: "DEMO-MBR-01", branch: brHQ._id, loyaltyPoints: 320, fitnessGoals: ["Muscle Gain", "Strength"], trainer: tVikram._id, nutritionist: nutriUser._id, birthday: new Date("1994-03-18") },
-    { firstName: "Priya", lastName: "Nair", phoneNumber: 9820001002, email: "priya.demo@pocketgym.local", gender: "female", cin: "DEMO-MBR-02", branch: brHQ._id, loyaltyPoints: 210, fitnessGoals: ["Fat Loss", "Flexibility"], trainer: tAnanya._id, nutritionist: nutriUser._id, birthday: bdayToday },
-    { firstName: "Rohan", lastName: "Kapoor", phoneNumber: 9820001003, email: "rohan.demo@pocketgym.local", gender: "male", cin: "DEMO-MBR-03", branch: brWest._id, loyaltyPoints: 140, fitnessGoals: ["Athletic Performance"], trainer: tVikram._id, birthday: new Date("1992-11-05") },
-    { firstName: "Sneha", lastName: "Patel", phoneNumber: 9820001004, email: "sneha.demo@pocketgym.local", gender: "female", cin: "DEMO-MBR-04", branch: brWest._id, loyaltyPoints: 95, fitnessGoals: ["Cardio Endurance"], trainer: tAnanya._id, birthday: new Date("1997-06-12") },
-    { firstName: "Dev", lastName: "Mehta", phoneNumber: 9820001005, email: "dev.demo@pocketgym.local", gender: "male", cin: "DEMO-MBR-05", branch: brHQ._id, loyaltyPoints: 50, fitnessGoals: ["General Fitness"], birthday: new Date("1990-09-29") },
+    { firstName: "Aarav", lastName: "Sharma", phoneNumber: 9820001001, email: "aarav.demo@ultragym.local", gender: "male", cin: "DEMO-MBR-01", branch: brHQ._id, loyaltyPoints: 320, fitnessGoals: ["Muscle Gain", "Strength"], trainer: tVikram._id, nutritionist: nutriUser._id, birthday: new Date("1994-03-18") },
+    { firstName: "Priya", lastName: "Nair", phoneNumber: 9820001002, email: "priya.demo@ultragym.local", gender: "female", cin: "DEMO-MBR-02", branch: brHQ._id, loyaltyPoints: 210, fitnessGoals: ["Fat Loss", "Flexibility"], trainer: tAnanya._id, nutritionist: nutriUser._id, birthday: bdayToday },
+    { firstName: "Rohan", lastName: "Kapoor", phoneNumber: 9820001003, email: "rohan.demo@ultragym.local", gender: "male", cin: "DEMO-MBR-03", branch: brWest._id, loyaltyPoints: 140, fitnessGoals: ["Athletic Performance"], trainer: tVikram._id, birthday: new Date("1992-11-05") },
+    { firstName: "Sneha", lastName: "Patel", phoneNumber: 9820001004, email: "sneha.demo@ultragym.local", gender: "female", cin: "DEMO-MBR-04", branch: brWest._id, loyaltyPoints: 95, fitnessGoals: ["Cardio Endurance"], trainer: tAnanya._id, birthday: new Date("1997-06-12") },
+    { firstName: "Dev", lastName: "Mehta", phoneNumber: 9820001005, email: "dev.demo@ultragym.local", gender: "male", cin: "DEMO-MBR-05", branch: brHQ._id, loyaltyPoints: 50, fitnessGoals: ["General Fitness"], birthday: new Date("1990-09-29") },
   ];
 
   const createdMembers = [];
@@ -227,7 +227,7 @@ async function seedDemo() {
   if (!(await User.exists({ username: "demo_member" }))) {
     await User.create({
       username: "demo_member",
-      email: "aarav.demo@pocketgym.local",
+      email: "aarav.demo@ultragym.local",
       password: bcrypt.hashSync("member123", 8),
       roles: [roleByName("member")._id],
       member: mAarav._id,
@@ -518,13 +518,13 @@ async function seedDemo() {
   // 10. HR Employees, Holidays & Reviews
   const emp1 = await findOrCreate(
     Employee,
-    { email: "vikram.demo@pocketgym.local" },
+    { email: "vikram.demo@ultragym.local" },
     {
       employeeCode: `EMP-${String(await Counter.next("employee")).padStart(4, "0")}`,
       trainer: tVikram._id,
       branch: brHQ._id,
       fullName: "Vikram Rao",
-      email: "vikram.demo@pocketgym.local",
+      email: "vikram.demo@ultragym.local",
       phone: "9811112201",
       department: "training",
       designation: "Head Strength Coach",

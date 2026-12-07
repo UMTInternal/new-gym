@@ -233,7 +233,7 @@ export default function Crm() {
   ];
 
   return (
-    <Page title="Sales & CRM | Pocket Gym">
+    <Page title="Sales & CRM | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Sales & Lead Management (CRM)"

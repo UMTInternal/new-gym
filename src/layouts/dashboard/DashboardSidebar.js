@@ -142,7 +142,7 @@ export default function DashboardSidebar({ isOpenSidebar, isDesktopExpanded, onC
         }}
       >
         <Typography variant="caption" sx={{ color: "rgba(255,255,255,.45)" }}>
-          POCKET GYM
+          ULTRA GYM
         </Typography>
         <Typography variant="body2" sx={{ color: "rgba(255,255,255,.78)", mt: 0.25 }}>
           Management system

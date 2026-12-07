@@ -153,7 +153,7 @@ export default function AdminSecurity() {
   };
 
   return (
-    <Page title="Admin & Security | Pocket Gym">
+    <Page title="Admin & Security | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Admin, Security, Backups & Integrations"

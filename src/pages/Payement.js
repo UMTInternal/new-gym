@@ -221,7 +221,7 @@ export default function Payments() {
   const recSummary = recData?.summary || {};
 
   return (
-    <Page title="Payments | Pocket Gym">
+    <Page title="Payments | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Payments"

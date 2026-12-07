@@ -185,7 +185,7 @@ export default function Expenses() {
     ], expenses);
 
   return (
-    <Page title="Expenses | Pocket Gym">
+    <Page title="Expenses | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Expenses"

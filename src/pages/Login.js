@@ -38,7 +38,7 @@ const FEATURES = [
 
 export default function Login() {
   return (
-    <RootStyle title="Sign in | Pocket Gym">
+    <RootStyle title="Sign in | Ultra Gym">
       <HeroStyle sx={{ display: { xs: "none", md: "flex" } }}>
         <Typography variant="h3" sx={{ mb: 1.5 }}>
           Run your gym from one place

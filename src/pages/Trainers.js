@@ -88,7 +88,7 @@ export default function Trainers() {
   );
 
   return (
-    <Page title="Trainers | Pocket Gym">
+    <Page title="Trainers | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Trainers"

@@ -212,7 +212,7 @@ export default function Products() {
   const stats = overview?.stats || {};
 
   return (
-    <Page title="Inventory & Store | Pocket Gym">
+    <Page title="Inventory & Store | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader title="Inventory & store" subtitle="Supplements, drinks, accessories, merchandise, POS sales, purchases and stock alerts" actions={newButton} />
         {error && (

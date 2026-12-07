@@ -102,7 +102,7 @@ export default function Callender() {
   };
 
   return (
-    <Page title="Calendar | Pocket Gym">
+    <Page title="Calendar | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Calendar"

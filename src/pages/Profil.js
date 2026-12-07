@@ -22,7 +22,7 @@ export default function Profile() {
   ];
 
   return (
-    <Page title="Profile | Pocket Gym">
+    <Page title="Profile | Ultra Gym">
       <Container maxWidth="lg">
         <PageHeader title="Profile" subtitle="Your account and a snapshot of the gym" />
         <Grid container spacing={3}>

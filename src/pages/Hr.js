@@ -190,7 +190,7 @@ export default function Hr() {
   ];
 
   return (
-    <Page title="HR & Employees | Pocket Gym">
+    <Page title="HR & Employees | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="HR & Employee Management"

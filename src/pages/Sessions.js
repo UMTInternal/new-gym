@@ -54,7 +54,7 @@ export default function Sessions() {
   );
 
   return (
-    <Page title="Training sessions | Pocket Gym">
+    <Page title="Training sessions | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader title="Training sessions" subtitle="Personal training, assessments and consultations booked with your trainers" actions={bookButton} />
         {error && (

@@ -399,7 +399,7 @@ export default function Staff() {
   );
 
   return (
-    <Page title="Staff & roles | Pocket Gym">
+    <Page title="Staff & roles | Ultra Gym">
       <Container maxWidth="lg">
         <PageHeader title="Staff & roles" subtitle="Who can sign in, and what each role is allowed to do" actions={tab === "accounts" ? newButton : null} />
         <Tabs value={tab} onChange={(e, v) => setTab(v)} sx={{ mb: 3 }}>

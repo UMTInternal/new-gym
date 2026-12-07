@@ -117,7 +117,7 @@ export default function Classes() {
   ];
 
   return (
-    <Page title="Classes & Bookings | Pocket Gym">
+    <Page title="Classes & Bookings | Ultra Gym">
       <Container maxWidth="xl">
         <PageHeader
           title="Classes & slot booking"
