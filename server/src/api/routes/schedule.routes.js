@@ -9,6 +9,11 @@ router
   .post(scheduleController.addSchedule)
   .get(scheduleController.getSchedules);
 
-router.route("/:id").delete(scheduleController.deleteSchedule);
+router.post("/:id/cancel-occurrence", scheduleController.cancelOccurrence);
+
+router
+  .route("/:id")
+  .patch(scheduleController.updateSchedule)
+  .delete(scheduleController.deleteSchedule);
 
 module.exports = router;

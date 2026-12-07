@@ -68,6 +68,13 @@ export default function GlobalStyles() {
         '.blur-up.lazyloaded ': {
           WebkitFilter: 'blur(0)',
           filter: 'blur(0)'
+        },
+
+        // Printing reports: hide navigation and controls
+        '@media print': {
+          '.no-print, header, nav, .MuiDrawer-root, .notistack-SnackbarContainer': { display: 'none !important' },
+          body: { background: '#fff' },
+          '.MuiCard-root': { breakInside: 'avoid', boxShadow: 'none !important', border: '1px solid #ddd' }
         }
       }}
     />

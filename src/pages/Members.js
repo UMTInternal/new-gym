@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import Axios from "axios";
 import { useSnackbar } from "notistack";
-import { Alert, Avatar, Box, Button, Container, Stack, Typography } from "@mui/material";
+import { Alert, Avatar, Box, Button, Chip, Container, Link, Stack, Typography } from "@mui/material";
 import Page from "../components/Page";
 import PageHeader from "../components/PageHeader";
 import EntityTable from "../components/EntityTable";
@@ -12,19 +13,28 @@ import Label from "../components/Label";
 import Iconify from "../components/Iconify";
 import MemberDialog from "../sections/members/MemberDialog";
 import AttendanceHistoryDialog from "../sections/attendance/AttendanceHistoryDialog";
-import { fLastVisit } from "../sections/attendance/attendanceUtils";
+import { fLastVisit, membershipLabel } from "../sections/attendance/attendanceUtils";
+import { MEMBER_STATES, fDay, memberState } from "../sections/memberships/membershipUtils";
 import useApiData from "../hooks/useApiData";
-import { api, errorMessage, fullName, imageSrc, initials } from "../utils/api";
+import { api, can, errorMessage, fullName, imageSrc, initials } from "../utils/api";
 import { fDate } from "../utils/formatTime";
 import { fPhone } from "../utils/formatNumber";
 
 export default function Members() {
   const { enqueueSnackbar } = useSnackbar();
   const { data: members, loading, error, reload } = useApiData("/api/members");
-  const { data: sports } = useApiData("/api/sportTypes");
+  const { data: plans } = useApiData("/api/plans?active=true");
+  const navigate = useNavigate();
   const [dialog, setDialog] = useState({ open: false, member: null });
   const [confirm, setConfirm] = useState(null); // { ids, label }
   const [history, setHistory] = useState(null); // member whose attendance is shown
+  const [stateFilter, setStateFilter] = useState("all");
+  const stateCounts = members.reduce((acc, m) => {
+    const v = memberState(m).value;
+    acc[v] = (acc[v] || 0) + 1;
+    return acc;
+  }, {});
+  const shown = stateFilter === "all" ? members : members.filter((m) => memberState(m).value === stateFilter);
 
   const openCard = async (member) => {
     try {
@@ -52,9 +62,9 @@ export default function Members() {
             {initials(fullName(m))}
           </Avatar>
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="subtitle2" noWrap>
+            <Link component={RouterLink} to={`/dashboard/members/${m._id}`} variant="subtitle2" color="text.primary" underline="hover" noWrap sx={{ display: "block" }}>
               {fullName(m)}
-            </Typography>
+            </Link>
             <Typography variant="caption" sx={{ color: "text.secondary" }} noWrap>
               Joined {fDate(m.createdAt)}
             </Typography>
@@ -62,15 +72,28 @@ export default function Members() {
         </Stack>
       ),
     },
+    { id: "memberCode", label: "Member ID", render: (m) => <Box sx={{ whiteSpace: "nowrap" }}>{m.memberCode || "—"}</Box> },
     { id: "cin", label: "CIN" },
     { id: "phoneNumber", label: "Phone", render: (m) => fPhone(m.phoneNumber), sortable: false },
     {
-      id: "birthday",
-      label: "Birthday",
-      sortValue: (m) => new Date(m.birthday).getTime(),
-      render: (m) => (m.birthday ? fDate(m.birthday) : "—"),
+      id: "membership",
+      label: "Membership",
+      sortValue: (m) => (m.membership?.expires ? new Date(m.membership.expires).getTime() : 0),
+      render: (m) => {
+        const label = membershipLabel(m.membership);
+        return (
+          <Box sx={{ whiteSpace: "nowrap" }}>
+            <Label color={label.color}>{label.text}</Label>
+            {m.membership?.expires && (
+              <Typography variant="caption" display="block" sx={{ color: "text.secondary", mt: 0.25 }}>
+                {m.membership.plan ? `${m.membership.plan} · ` : ""}
+                {m.membership.active || m.membership.frozen ? "ends" : "ended"} {fDay(m.membership.expires)}
+              </Typography>
+            )}
+          </Box>
+        );
+      },
     },
-    { id: "gender", label: "Gender", render: (m) => <Box sx={{ textTransform: "capitalize" }}>{m.gender}</Box> },
     {
       id: "lastVisit",
       label: "Last visit",
@@ -82,13 +105,17 @@ export default function Members() {
       ),
     },
     {
-      id: "isActive",
+      id: "status",
       label: "Status",
-      render: (m) => <Label color={m.isActive ? "success" : "default"}>{m.isActive ? "Active" : "Inactive"}</Label>,
+      // suspended / inactive members first by their status, everyone else by their membership
+      sortValue: (m) => memberState(m).label,
+      render: (m) => <Label color={memberState(m).color}>{memberState(m).label}</Label>,
     },
   ];
 
-  const newButton = (
+  const canEdit = can("members.edit");
+  const canDelete = can("members.delete");
+  const newButton = canEdit && (
     <Button
       variant="contained"
       startIcon={<Iconify icon="eva:plus-fill" />}
@@ -111,27 +138,45 @@ export default function Members() {
             {error}
           </Alert>
         )}
+        {!loading && members.length > 0 && (
+          <Stack direction="row" spacing={1} sx={{ mb: 2, flexWrap: "wrap", rowGap: 1 }}>
+            {[{ value: "all", label: "All" }, ...MEMBER_STATES].map((st) => {
+              const count = st.value === "all" ? members.length : stateCounts[st.value] || 0;
+              if (!count && st.value !== "all" && stateFilter !== st.value) return null;
+              return (
+                <Chip
+                  key={st.value}
+                  label={`${st.label} (${count})`}
+                  color={stateFilter === st.value ? "primary" : "default"}
+                  variant={stateFilter === st.value ? "filled" : "outlined"}
+                  onClick={() => setStateFilter(st.value)}
+                />
+              );
+            })}
+          </Stack>
+        )}
         <EntityTable
           columns={columns}
-          rows={members}
+          rows={shown}
           loading={loading}
           defaultOrderBy="name"
-          searchPlaceholder="Search by name, CIN or phone..."
-          searchText={(m) => `${fullName(m)} ${m.cin || ""} ${m.phoneNumber || ""}`}
-          onDeleteSelected={(ids) => setConfirm({ ids, label: `${ids.length} selected members` })}
+          searchPlaceholder="Search by name, member ID, CIN or phone..."
+          searchText={(m) => `${fullName(m)} ${m.memberCode || ""} ${m.cin || ""} ${m.phoneNumber || ""} ${m.email || ""}`}
+          onDeleteSelected={canDelete ? (ids) => setConfirm({ ids, label: `${ids.length} selected members` }) : undefined}
           renderActions={(m) => (
             <RowMenu
               actions={[
-                { label: "Edit", icon: "eva:edit-fill", onClick: () => setDialog({ open: true, member: m }) },
+                { label: "Open profile", icon: "eva:person-outline", onClick: () => navigate(`/dashboard/members/${m._id}`) },
+                canEdit && { label: "Edit", icon: "eva:edit-fill", onClick: () => setDialog({ open: true, member: m }) },
                 { label: "Attendance history", icon: "eva:calendar-outline", onClick: () => setHistory(m) },
                 { label: "Membership card", icon: "eva:credit-card-outline", onClick: () => openCard(m) },
-                {
+                canDelete && {
                   label: "Delete",
                   icon: "eva:trash-2-outline",
                   color: "error",
                   onClick: () => setConfirm({ ids: [m._id], label: fullName(m) }),
                 },
-              ]}
+              ].filter(Boolean)}
             />
           )}
           emptyState={
@@ -148,12 +193,14 @@ export default function Members() {
       <MemberDialog
         open={dialog.open}
         member={dialog.member}
-        sports={sports}
+        plans={plans}
         onClose={() => setDialog({ ...dialog, open: false })}
-        onSaved={(message, variant = "success") => {
+        onSaved={(message, variant, saved) => {
+          const created = !dialog.member;
           setDialog({ ...dialog, open: false });
-          enqueueSnackbar(message, { variant });
-          reload();
+          enqueueSnackbar(message, { variant: variant || "success" });
+          if (created && saved?._id) navigate(`/dashboard/members/${saved._id}`);
+          else reload();
         }}
       />
       <AttendanceHistoryDialog open={Boolean(history)} member={history} onClose={() => setHistory(null)} />
@@ -162,7 +209,7 @@ export default function Members() {
         title={confirm?.ids.length > 1 ? "Delete members?" : "Delete member?"}
         message={
           confirm &&
-          `This permanently deletes ${confirm.label}, including their payments, attendance and notifications.`
+          `This permanently deletes ${confirm.label}, including their memberships, payments, attendance, documents and notifications.`
         }
         onConfirm={() => deleteMembers(confirm.ids)}
         onClose={() => setConfirm(null)}

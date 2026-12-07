@@ -19,8 +19,20 @@ module.exports = function (app) {
     controller.signup
   );
   app.post("/api/auth/signin", controller.signin);
+  app.get("/api/auth/me", [authJwt.verifyToken], controller.me);
   app.post("/api/auth/changePassword", [authJwt.verifyToken], controller.changePassword);
+  app.post("/api/auth/mfa/setup", [authJwt.verifyToken], controller.setupMfa);
+  app.post("/api/auth/mfa/verify", [authJwt.verifyToken], controller.verifyMfa);
+  app.post("/api/auth/mfa/disable", [authJwt.verifyToken], controller.disableMfa);
 
-  app.get("/api/users", [authJwt.verifyToken, authJwt.isAdmin], controller.getUsers);
-  app.delete("/api/users/:id", [authJwt.verifyToken, authJwt.isAdmin], controller.deleteUser);
+  const staff = [authJwt.verifyToken, authJwt.can("staff.manage")];
+  app.get("/api/users", staff, controller.getUsers);
+  app.patch("/api/users/:id", staff, controller.updateUser);
+  app.delete("/api/users/:id", staff, controller.deleteUser);
+
+  app.get("/api/permissions", staff, controller.getPermissions);
+  app.get("/api/roles", staff, controller.getRoles);
+  app.post("/api/roles", staff, controller.addRole);
+  app.patch("/api/roles/:id", staff, controller.updateRole);
+  app.delete("/api/roles/:id", staff, controller.deleteRole);
 };

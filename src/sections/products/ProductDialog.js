@@ -1,11 +1,23 @@
 import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import Axios from "axios";
-import { Box, ButtonBase, FormLabel, Grid, InputAdornment, MenuItem, Stack, TextField, Tooltip } from "@mui/material";
+import {
+  Box,
+  ButtonBase,
+  FormControlLabel,
+  FormLabel,
+  Grid,
+  InputAdornment,
+  MenuItem,
+  Stack,
+  Switch,
+  TextField,
+  Tooltip,
+} from "@mui/material";
 import FormDialog from "../../components/FormDialog";
 import ImagePicker from "../../components/ImagePicker";
 import Iconify from "../../components/Iconify";
-import { api, errorMessage, imageSrc, uploadPicture } from "../../utils/api";
+import { api, errorMessage, imageSrc, uploadPicture, currency } from "../../utils/api";
 
 export const PRODUCT_COLORS = [
   { name: "Black", value: "#000000" },
@@ -17,20 +29,32 @@ export const PRODUCT_COLORS = [
   { name: "Yellow", value: "#FFC107" },
   { name: "Pink", value: "#FF6B9D" },
 ];
-export const CATEGORIES = ["Apparel", "Shoes", "Accessories", "Supplements", "Equipment"];
+export const CATEGORIES = ["Supplements", "Drinks", "Accessories", "Merchandise", "Apparel", "Shoes", "Equipment"];
 const GENDERS = ["Unisex", "Men", "Women", "Kids"];
+const UNITS = ["pcs", "bottle", "tub", "box", "pack", "kg", "sachet"];
 
 const EMPTY = {
   productName: "",
-  category: "Apparel",
+  category: "Supplements",
   gender: "Unisex",
   ourPrice: "",
   originalPrice: "",
+  costPrice: "",
   qteStock: "",
+  reorderLevel: "5",
+  sku: "",
+  barcode: "",
+  brand: "",
+  unit: "pcs",
+  taxRate: "0",
+  taxInclusive: true,
+  hsnCode: "",
+  supplier: "",
+  trackBatches: false,
   colors: [],
 };
 
-export default function ProductDialog({ open, onClose, onSaved, product }) {
+export default function ProductDialog({ open, onClose, onSaved, product, suppliers = [] }) {
   const edit = Boolean(product);
   const [form, setForm] = useState(EMPTY);
   const [photo, setPhoto] = useState(null);
@@ -42,11 +66,22 @@ export default function ProductDialog({ open, onClose, onSaved, product }) {
       product
         ? {
             productName: product.productName || "",
-            category: product.category || "Apparel",
+            category: product.category || "Supplements",
             gender: product.gender || "Unisex",
             ourPrice: product.ourPrice ?? "",
             originalPrice: product.originalPrice ?? "",
+            costPrice: product.costPrice ?? "",
             qteStock: product.qteStock ?? "",
+            reorderLevel: product.reorderLevel ?? 5,
+            sku: product.sku || "",
+            barcode: product.barcode || "",
+            brand: product.brand || "",
+            unit: product.unit || "pcs",
+            taxRate: product.taxRate ?? 0,
+            taxInclusive: product.taxInclusive !== false,
+            hsnCode: product.hsnCode || "",
+            supplier: product.supplier?._id || product.supplier || "",
+            trackBatches: Boolean(product.trackBatches),
             colors: product.colors || [],
           }
         : EMPTY
@@ -72,7 +107,15 @@ export default function ProductDialog({ open, onClose, onSaved, product }) {
       productName: form.productName.trim(),
       ourPrice: Number(form.ourPrice),
       originalPrice: form.originalPrice === "" ? undefined : Number(form.originalPrice),
+      costPrice: form.costPrice === "" ? 0 : Math.max(0, Number(form.costPrice) || 0),
       qteStock: Number(form.qteStock),
+      reorderLevel: Math.max(0, Number(form.reorderLevel) || 0),
+      taxRate: Math.min(100, Math.max(0, Number(form.taxRate) || 0)),
+      sku: form.sku.trim().toUpperCase() || undefined,
+      barcode: form.barcode.trim() || undefined,
+      brand: form.brand.trim() || undefined,
+      hsnCode: form.hsnCode.trim() || undefined,
+      supplier: form.supplier || undefined,
     };
     const saved = edit
       ? (await Axios.patch(api(`/api/products/${product._id}`), body)).data
@@ -89,7 +132,7 @@ export default function ProductDialog({ open, onClose, onSaved, product }) {
     onSaved(`${edit ? "Product updated" : "Product added"}${warning}`, warning ? "warning" : "success");
   };
 
-  const dhs = { endAdornment: <InputAdornment position="end">DHS</InputAdornment> };
+  const dhs = { endAdornment: <InputAdornment position="end">{currency()}</InputAdornment> };
 
   return (
     <FormDialog
@@ -97,7 +140,7 @@ export default function ProductDialog({ open, onClose, onSaved, product }) {
       onClose={onClose}
       onSubmit={handleSubmit}
       title={edit ? "Edit product" : "New product"}
-      subtitle={edit ? product.productName : "Something you sell at the front desk."}
+      subtitle={edit ? product.productName : "Supplements, drinks, accessories or merchandise sold at the front desk."}
       submitLabel={edit ? "Save changes" : "Add product"}
     >
       <Grid container spacing={2.5}>
@@ -110,10 +153,13 @@ export default function ProductDialog({ open, onClose, onSaved, product }) {
             onChange={setPhoto}
           />
         </Grid>
-        <Grid item xs={12}>
+        <Grid item xs={12} sm={8}>
           <TextField label="Name" value={form.productName} onChange={set("productName")} required fullWidth />
         </Grid>
-        <Grid item xs={12} sm={6}>
+        <Grid item xs={12} sm={4}>
+          <TextField label="Brand (optional)" value={form.brand} onChange={set("brand")} fullWidth />
+        </Grid>
+        <Grid item xs={12} sm={4}>
           <TextField select label="Category" value={form.category} onChange={set("category")} fullWidth>
             {CATEGORIES.map((c) => (
               <MenuItem key={c} value={c}>
@@ -122,11 +168,20 @@ export default function ProductDialog({ open, onClose, onSaved, product }) {
             ))}
           </TextField>
         </Grid>
-        <Grid item xs={12} sm={6}>
+        <Grid item xs={12} sm={4}>
           <TextField select label="For" value={form.gender} onChange={set("gender")} fullWidth>
             {GENDERS.map((g) => (
               <MenuItem key={g} value={g}>
                 {g}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Grid>
+        <Grid item xs={12} sm={4}>
+          <TextField select label="Unit" value={form.unit} onChange={set("unit")} fullWidth>
+            {UNITS.map((u) => (
+              <MenuItem key={u} value={u}>
+                {u}
               </MenuItem>
             ))}
           </TextField>
@@ -162,6 +217,70 @@ export default function ProductDialog({ open, onClose, onSaved, product }) {
             required
             fullWidth
             InputProps={{ inputProps: { min: 0, step: 1 } }}
+          />
+        </Grid>
+        <Grid item xs={12} sm={4}>
+          <TextField
+            label="Cost price"
+            type="number"
+            value={form.costPrice}
+            onChange={set("costPrice")}
+            fullWidth
+            helperText="For valuation & profit"
+            InputProps={{ ...dhs, inputProps: { min: 0, step: "0.01" } }}
+          />
+        </Grid>
+        <Grid item xs={12} sm={4}>
+          <TextField
+            label="Low-stock alert at"
+            type="number"
+            value={form.reorderLevel}
+            onChange={set("reorderLevel")}
+            fullWidth
+            InputProps={{ inputProps: { min: 0, step: 1 } }}
+          />
+        </Grid>
+        <Grid item xs={12} sm={4}>
+          <TextField select label="Preferred supplier" value={form.supplier} onChange={set("supplier")} fullWidth>
+            <MenuItem value="">
+              <em>None</em>
+            </MenuItem>
+            {suppliers.map((s) => (
+              <MenuItem key={s._id} value={s._id}>
+                {s.name}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Grid>
+        <Grid item xs={12} sm={4}>
+          <TextField label="SKU" value={form.sku} onChange={set("sku")} placeholder="e.g. WHEY-2KG" fullWidth />
+        </Grid>
+        <Grid item xs={12} sm={4}>
+          <TextField label="Barcode / EAN" value={form.barcode} onChange={set("barcode")} fullWidth />
+        </Grid>
+        <Grid item xs={12} sm={4}>
+          <TextField label="HSN / SAC code" value={form.hsnCode} onChange={set("hsnCode")} fullWidth />
+        </Grid>
+        <Grid item xs={12} sm={4}>
+          <TextField
+            label="Tax / GST rate"
+            type="number"
+            value={form.taxRate}
+            onChange={set("taxRate")}
+            fullWidth
+            InputProps={{ inputProps: { min: 0, max: 100, step: "0.01" }, endAdornment: <InputAdornment position="end">%</InputAdornment> }}
+          />
+        </Grid>
+        <Grid item xs={12} sm={4} sx={{ display: "flex", alignItems: "center" }}>
+          <FormControlLabel
+            control={<Switch checked={form.taxInclusive} onChange={(e) => setForm({ ...form, taxInclusive: e.target.checked })} />}
+            label="Price includes tax"
+          />
+        </Grid>
+        <Grid item xs={12} sm={4} sx={{ display: "flex", alignItems: "center" }}>
+          <FormControlLabel
+            control={<Switch checked={form.trackBatches} onChange={(e) => setForm({ ...form, trackBatches: e.target.checked })} />}
+            label="Track batch / expiry"
           />
         </Grid>
         <Grid item xs={12}>
@@ -207,4 +326,7 @@ ProductDialog.propTypes = {
   onClose: PropTypes.func.isRequired,
   onSaved: PropTypes.func.isRequired,
   product: PropTypes.object,
+  suppliers: PropTypes.array,
 };
+
+ProductDialog.defaultProps = { product: null, suppliers: [] };

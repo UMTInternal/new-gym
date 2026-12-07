@@ -3,10 +3,10 @@ import PropTypes from "prop-types";
 import { alpha, styled } from "@mui/material/styles";
 import { Box, Stack, AppBar, Toolbar, IconButton } from "@mui/material";
 import Iconify from "../../components/Iconify";
-import useResponsive from "../../hooks/useResponsive";
 //
 import AccountPopover from "./AccountPopover";
 import NotificationsPopover from "./NotificationsPopover";
+import { isMemberUser } from "../../utils/api";
 
 // ----------------------------------------------------------------------
 
@@ -55,7 +55,8 @@ export default function DashboardNavbar({ onOpenSidebar, sidebarExpanded }) {
         <Box sx={{ flexGrow: 1 }} />
 
         <Stack direction="row" alignItems="center" spacing={{ xs: 0.5, sm: 1.5 }}>
-          <NotificationsPopover />
+          {/* staff notifications (expiring memberships...) are not for members */}
+          {!isMemberUser() && <NotificationsPopover />}
           <AccountPopover />
         </Stack>
       </ToolbarStyle>

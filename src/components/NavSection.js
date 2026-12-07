@@ -5,35 +5,77 @@ import { alpha, styled } from "@mui/material/styles";
 import { Box, List, ListItemButton, ListItemIcon, ListItemText, ListSubheader } from "@mui/material";
 //
 import Iconify from "./Iconify";
-import { isAdmin } from "../utils/api";
+import { can, isMemberUser } from "../utils/api";
 
 // ----------------------------------------------------------------------
 
 const icon = (name) => <Iconify icon={name} width={22} height={22} />;
 
+// perm: the permission needed to see the item (none = every staff member)
 const NAV = [
   {
     subheader: "Overview",
     items: [
-      { title: "Dashboard", path: "/dashboard/app", icon: icon("eva:pie-chart-2-fill") },
-      { title: "Attendance", path: "/dashboard/attendance", icon: icon("eva:person-done-fill") },
+      { title: "Dashboard", path: "/dashboard/app", icon: icon("eva:pie-chart-2-fill"), perm: "dashboard.view" },
+      { title: "Attendance", path: "/dashboard/attendance", icon: icon("eva:person-done-fill"), perm: "attendance.manage" },
+      { title: "Classes & bookings", path: "/dashboard/classes", icon: icon("mdi:yoga") },
       { title: "Calendar", path: "/dashboard/callender", icon: icon("eva:calendar-fill") },
     ],
   },
   {
-    subheader: "Management",
+    subheader: "Members",
     items: [
-      { title: "Members", path: "/dashboard/members", icon: icon("eva:people-fill") },
+      { title: "Members", path: "/dashboard/members", icon: icon("eva:people-fill"), perm: "members.view" },
+      { title: "Diet & nutrition", path: "/dashboard/nutrition", icon: icon("mdi:food-apple"), perm: "nutrition.view" },
+      { title: "Membership plans", path: "/dashboard/plans", icon: icon("eva:pricetags-fill") },
+      { title: "Corporate accounts", path: "/dashboard/corporates", icon: icon("eva:briefcase-fill"), perm: "members.view" },
+      { title: "Coupons & offers", path: "/dashboard/coupons", icon: icon("eva:gift-fill"), perm: "memberships.sell" },
+      { title: "Reminders", path: "/dashboard/reminders", icon: icon("eva:bell-fill"), perm: "members.view" },
+      { title: "Sales & CRM", path: "/dashboard/crm", icon: icon("eva:funnel-fill"), perm: "crm.view" },
+      { title: "Marketing", path: "/dashboard/marketing", icon: icon("eva:paper-plane-fill"), perm: "marketing.manage" },
+    ],
+  },
+  {
+    subheader: "Finance",
+    items: [
+      { title: "Payments", path: "/dashboard/payment", icon: icon("eva:credit-card-fill"), perm: "payments.view" },
+      { title: "Expenses", path: "/dashboard/expenses", icon: icon("eva:shopping-cart-fill"), perm: "expenses.view" },
+      { title: "Reports", path: "/dashboard/reports", icon: icon("eva:bar-chart-2-fill"), perm: "reports.view" },
+    ],
+  },
+  {
+    subheader: "Gym",
+    items: [
       { title: "Trainers", path: "/dashboard/trainers", icon: icon("mdi:whistle") },
       { title: "Sport types", path: "/dashboard/sportType", icon: icon("eva:grid-fill") },
-      { title: "Payments", path: "/dashboard/payment", icon: icon("eva:credit-card-fill") },
-      { title: "Products", path: "/dashboard/products", icon: icon("eva:shopping-bag-fill") },
+      { title: "Inventory & store", path: "/dashboard/products", icon: icon("eva:shopping-bag-fill") },
     ],
   },
   {
     subheader: "Administration",
-    adminOnly: true,
-    items: [{ title: "Staff accounts", path: "/dashboard/staff", icon: icon("eva:person-add-fill") }],
+    items: [
+      { title: "HR & Employees", path: "/dashboard/hr", icon: icon("eva:briefcase-outline"), perm: "hr.view" },
+      { title: "Branches", path: "/dashboard/branches", icon: icon("eva:home-fill"), perm: "branches.manage" },
+      { title: "AI Insights", path: "/dashboard/ai-insights", icon: icon("eva:flash-fill"), perm: "dashboard.view" },
+      { title: "Staff & roles", path: "/dashboard/staff", icon: icon("eva:person-add-fill"), perm: "staff.manage" },
+      { title: "Security & Admin", path: "/dashboard/security", icon: icon("eva:shield-fill"), perm: "security.manage" },
+      { title: "Gym settings", path: "/dashboard/gym-settings", icon: icon("eva:options-2-fill"), perm: "settings.manage" },
+      { title: "Access devices", path: "/dashboard/access-devices", icon: icon("mdi:turnstile"), perm: "settings.manage" },
+    ],
+  },
+];
+
+// Member app logins
+const MEMBER_NAV = [
+  {
+    subheader: "My gym",
+    items: [
+      { title: "My membership", path: "/dashboard/my", icon: icon("eva:award-fill") },
+      { title: "Group classes", path: "/dashboard/my?tab=classes", icon: icon("mdi:yoga") },
+      { title: "Diet & nutrition", path: "/dashboard/my?tab=nutrition", icon: icon("mdi:food-apple") },
+      { title: "Workouts & Support", path: "/dashboard/my?tab=support", icon: icon("eva:message-circle-fill") },
+      { title: "Password", path: "/dashboard/settings", icon: icon("eva:lock-fill") },
+    ],
   },
 ];
 
@@ -113,7 +155,16 @@ function NavItem({ item, active, dark, collapsed }) {
       >
         {item.icon}
       </ListItemIcon>
-      <ListItemText disableTypography primary={item.title} sx={{ display: collapsed ? "none" : "block" }} />
+      <ListItemText
+        disableTypography
+        primary={item.title}
+        sx={{
+          display: collapsed ? "none" : "block",
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+        }}
+      />
     </ItemStyle>
   );
 }
@@ -121,13 +172,20 @@ function NavItem({ item, active, dark, collapsed }) {
 NavSection.propTypes = { dark: PropTypes.bool, collapsed: PropTypes.bool };
 
 export default function NavSection({ dark = false, collapsed = false }) {
-  const { pathname } = useLocation();
-  const admin = isAdmin();
-  const match = (path) => !!matchPath({ path, end: false, caseSensitive: false }, pathname);
+  const { pathname, search } = useLocation();
+  const match = (path) => {
+    const [base, q] = path.split("?");
+    if (q) return pathname === base && search === `?${q}`;
+    if (base === "/dashboard/my" && search) return false;
+    return !!matchPath({ path: base, end: false, caseSensitive: false }, pathname);
+  };
 
   return (
     <Box component="nav" aria-label="Main">
-      {NAV.filter((group) => !group.adminOnly || admin).map((group) => (
+      {(isMemberUser() ? MEMBER_NAV : NAV)
+        .map((group) => ({ ...group, items: group.items.filter((item) => !item.perm || can(item.perm)) }))
+        .filter((group) => group.items.length > 0)
+        .map((group) => (
         <List
           key={group.subheader}
           disablePadding

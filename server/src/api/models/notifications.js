@@ -16,6 +16,11 @@ const notificationSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "member",
   },
+  // the membership this notification is about (one per subscription and type)
+  subscription: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "subscription",
+  },
   // the payment whose expiry triggered this notification (one notification per payment)
   payment: {
     type: mongoose.Schema.Types.ObjectId,

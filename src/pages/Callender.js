@@ -87,6 +87,7 @@ export default function Callender() {
   const { data: schedule, error, reload } = useApiData("/api/schedule");
   const { data: trainers } = useApiData("/api/trainers");
   const { data: sports } = useApiData("/api/sportTypes");
+  const { data: roomData } = useApiData("/api/classes/rooms", { rooms: [] });
   const [dialog, setDialog] = useState({ open: false, date: null });
   const [selected, setSelected] = useState(null); // schedule entry clicked
 
@@ -153,6 +154,7 @@ export default function Callender() {
         date={dialog.date}
         trainers={trainers}
         sports={sports}
+        rooms={roomData?.rooms}
         onClose={() => setDialog({ ...dialog, open: false })}
         onSaved={(message) => {
           setDialog({ ...dialog, open: false });

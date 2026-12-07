@@ -8,6 +8,69 @@ const Attendance = require("./../models/attendance");
 const { dayString } = require("./../services/memberStatus");
 const sendError = require("./../utils/sendError");
 const { syncExpiredMemberships } = require("./../services/membershipNotifications");
+const R = require("./../services/reports");
+
+// Owner KPIs: members, memberships, renewals, today's and this month's money, dues.
+// `range` is the period picked on the dashboard (default: this month).
+const ownerKpis = async (req, range, isDefaultRange) => {
+  const today = dayString();
+  const money = req.can("payments.view");
+  const [snapshot, todayMoney, month, dues, period, growth, visits] = await Promise.all([
+    R.memberSnapshot(),
+    money ? R.finance(R.dayRange(today, today)) : null,
+    money ? R.finance(R.dayRange()) : null,
+    money ? R.dues() : null,
+    money && !isDefaultRange ? R.finance(range) : null,
+    R.growth(range),
+    R.attendance(range),
+  ]);
+  const renewals = await R.pendingRenewals(snapshot);
+  const { expiries, expiringIds, ...members } = snapshot;
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+  const p = isDefaultRange ? month : period;
+  const showRevenue = req.can("reports.view");
+  const showExpenses = req.can("expenses.view");
+  return {
+    kpis: {
+      ...members,
+      pendingRenewals: renewals.count,
+      newThisMonth: await Member.countDocuments({ createdAt: { $gte: monthStart } }),
+      // money is only sent to roles that may see payments
+      todayCollections: todayMoney?.netRevenue ?? null,
+      monthRevenue: showRevenue ? month?.netRevenue ?? null : null,
+      monthExpenses: showExpenses ? month?.expenses ?? null : null,
+      monthProfit: showRevenue ? month?.profit ?? null : null,
+      pendingDues: dues?.total ?? null,
+      membersWithDues: dues?.count ?? null,
+      overdueDues: dues?.overdueTotal ?? null,
+      overdueCount: dues?.overdueCount ?? null,
+      overdueDays: dues?.overdueDays ?? null,
+    },
+    // the picked period
+    period: {
+      from: range.$gte,
+      to: new Date(range.$lt.getTime() - 1),
+      newMembers: growth.newMembers,
+      newMemberships: growth.newMemberships,
+      renewals: growth.renewals,
+      cancellations: growth.cancellations,
+      joinedDaily: growth.daily,
+      visits: visits.visits,
+      uniqueMembers: visits.uniqueMembers,
+      peakHour: visits.peakHour,
+      hours: visits.hours,
+      weekdays: visits.weekdays,
+      visitsDaily: visits.daily,
+      revenue: showRevenue ? p?.netRevenue ?? null : null,
+      expenses: showExpenses ? p?.expenses ?? null : null,
+      profit: showRevenue ? p?.profit ?? null : null,
+      // revenue and expenses per day, for roles that may see both
+      moneyDaily: showRevenue && showExpenses && p ? p.daily : null,
+    },
+  };
+};
 
 // Look up the sport for each aggregated row and drop rows whose sport no longer exists
 const withSport = async (rows, valueKey, outKey) => {
@@ -22,6 +85,9 @@ const withSport = async (rows, valueKey, outKey) => {
 
 exports.getData = async (req, res) => {
   try {
+    // ?from=YYYY-MM-DD&to=YYYY-MM-DD picks the period (default: this month); bad dates -> 400
+    const isDefaultRange = !req.query.from && !req.query.to;
+    const range = R.dayRange(req.query.from, req.query.to);
     const now = new Date();
     const year = now.getFullYear();
     const oneMonthAgo = new Date(now);
@@ -89,18 +155,22 @@ exports.getData = async (req, res) => {
       return { date: day, count: daily.get(day) || 0 };
     });
 
+    const { kpis, period } = await ownerKpis(req, range, isDefaultRange);
     res.send({
+      kpis,
+      period,
       checkedInToday,
       inGymNow,
       attendanceTrend,
       membersCount,
       trainersCount,
-      totalIncome,
+      // money only for roles that may see payments
+      totalIncome: req.can("payments.view") ? totalIncome : null,
       membersPerMonth,
       unpaidCount,
       year,
       table,
-      sportTypesByIncome,
+      sportTypesByIncome: req.can("payments.view") ? sportTypesByIncome : [],
       notifications,
       todaySchedule,
       sportsByMembers,

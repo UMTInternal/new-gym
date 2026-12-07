@@ -2,7 +2,8 @@ import PropTypes from "prop-types";
 import { Box, Stack, Typography } from "@mui/material";
 
 // Page title with an optional subtitle and actions; stacks vertically on phones.
-export default function PageHeader({ title, subtitle, actions }) {
+export default function PageHeader({ title, subtitle, actions, action }) {
+  const rightActions = actions || action;
   return (
     <Stack
       direction={{ xs: "column", sm: "row" }}
@@ -19,9 +20,9 @@ export default function PageHeader({ title, subtitle, actions }) {
           </Typography>
         )}
       </Box>
-      {actions && (
-        <Stack direction="row" spacing={1.5} sx={{ flexShrink: 0, "& > *": { flex: { xs: 1, sm: "none" } } }}>
-          {actions}
+      {rightActions && (
+        <Stack direction="row" spacing={1.5} sx={{ flexShrink: 0, flexWrap: "wrap", "& > *": { flex: { xs: 1, sm: "none" } } }}>
+          {rightActions}
         </Stack>
       )}
     </Stack>
@@ -32,4 +33,5 @@ PageHeader.propTypes = {
   title: PropTypes.node.isRequired,
   subtitle: PropTypes.node,
   actions: PropTypes.node,
+  action: PropTypes.node,
 };

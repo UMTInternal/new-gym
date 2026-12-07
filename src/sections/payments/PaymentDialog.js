@@ -4,9 +4,10 @@ import Axios from "axios";
 import { Autocomplete, Grid, InputAdornment, MenuItem, TextField } from "@mui/material";
 import DatePicker from "@mui/lab/DatePicker";
 import FormDialog from "../../components/FormDialog";
-import { api, fullName } from "../../utils/api";
+import { api, fullName, currency } from "../../utils/api";
+import { PAYMENT_GATEWAYS, PAYMENT_METHODS } from "../memberships/membershipUtils";
 
-const empty = () => ({ member: null, sportType: "", months: 1, amount: "", credit: "", date: new Date() });
+const empty = () => ({ member: null, sportType: "", months: 1, amount: "", credit: "", method: "cash", gateway: "manual", referenceId: "", date: new Date() });
 
 export default function PaymentDialog({ open, onClose, onSaved, members, sports }) {
   const [form, setForm] = useState(empty);
@@ -30,6 +31,9 @@ export default function PaymentDialog({ open, onClose, onSaved, members, sports 
       months: Number(form.months),
       amount: Number(form.amount),
       credit: Number(form.credit) || 0,
+      method: form.method || "cash",
+      gateway: form.gateway || "manual",
+      referenceId: (form.referenceId || "").trim(),
       date: form.date,
     });
     onSaved("Payment recorded");
@@ -41,7 +45,7 @@ export default function PaymentDialog({ open, onClose, onSaved, members, sports 
       onClose={onClose}
       onSubmit={handleSubmit}
       title="New payment"
-      subtitle="Record a membership payment."
+      subtitle="A one-off payment for a sport. To sell or pay a membership plan, use the member's profile."
       submitLabel="Record payment"
     >
       <Grid container spacing={2.5}>
@@ -92,7 +96,7 @@ export default function PaymentDialog({ open, onClose, onSaved, members, sports 
             fullWidth
             InputProps={{
               inputProps: { min: 0 },
-              endAdornment: <InputAdornment position="end">DHS</InputAdornment>,
+              endAdornment: <InputAdornment position="end">{currency()}</InputAdornment>,
             }}
           />
         </Grid>
@@ -106,7 +110,7 @@ export default function PaymentDialog({ open, onClose, onSaved, members, sports 
             helperText="Leave empty if fully paid"
             InputProps={{
               inputProps: { min: 0 },
-              endAdornment: <InputAdornment position="end">DHS</InputAdornment>,
+              endAdornment: <InputAdornment position="end">{currency()}</InputAdornment>,
             }}
           />
         </Grid>
@@ -117,6 +121,27 @@ export default function PaymentDialog({ open, onClose, onSaved, members, sports 
             onChange={(value) => setForm({ ...form, date: value })}
             renderInput={(params) => <TextField {...params} fullWidth required />}
           />
+        </Grid>
+        <Grid item xs={12} sm={6}>
+          <TextField select label="Method" value={form.method || "cash"} onChange={set("method")} fullWidth>
+            {PAYMENT_METHODS.map((m) => (
+              <MenuItem key={m.value} value={m.value}>
+                {m.label}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Grid>
+        <Grid item xs={12} sm={6}>
+          <TextField select label="Gateway" value={form.gateway || "manual"} onChange={set("gateway")} fullWidth>
+            {PAYMENT_GATEWAYS.map((g) => (
+              <MenuItem key={g.value} value={g.value}>
+                {g.label}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Grid>
+        <Grid item xs={12} sm={6}>
+          <TextField label="Transaction / UTR ref" value={form.referenceId || ""} onChange={set("referenceId")} fullWidth />
         </Grid>
       </Grid>
     </FormDialog>

@@ -1,5 +1,5 @@
 import PropTypes from "prop-types";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Button,
@@ -32,6 +32,14 @@ export default function FormDialog({
   const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // onSubmit may navigate away (unmounting the dialog) before it resolves
+  const mounted = useRef(true);
+  useEffect(
+    () => () => {
+      mounted.current = false;
+    },
+    []
+  );
 
   useEffect(() => {
     if (open) setError("");
@@ -44,9 +52,9 @@ export default function FormDialog({
     try {
       await onSubmit();
     } catch (err) {
-      setError(errorMessage(err));
+      if (mounted.current) setError(errorMessage(err));
     } finally {
-      setSubmitting(false);
+      if (mounted.current) setSubmitting(false);
     }
   };
 
@@ -61,9 +69,11 @@ export default function FormDialog({
       fullWidth
       maxWidth={maxWidth}
       fullScreen={fullScreen}
-      // Focus the first field once the dialog is shown (MUI's autoFocus breaks the outlined label notch)
+      // Focus the first field once the dialog is shown (MUI's autoFocus breaks the outlined label notch),
+      // unless the user already started typing in a field while it was opening
       TransitionProps={{
         onEntered: (node) =>
+          !(node.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) &&
           node
             .querySelector(
               'input:not([type="hidden"]):not([type="file"]):not([disabled]):not([tabindex="-1"]):not([aria-hidden="true"]), textarea:not([aria-hidden="true"])'

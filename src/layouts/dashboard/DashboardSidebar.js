@@ -11,7 +11,7 @@ import Logo from "../../components/Logo";
 import Scrollbar from "../../components/Scrollbar";
 import Iconify from "../../components/Iconify";
 import NavSection from "../../components/NavSection";
-import { getStoredUser, initials, isAdmin } from "../../utils/api";
+import { getStoredUser, initials, roleLabel } from "../../utils/api";
 
 // ----------------------------------------------------------------------
 
@@ -120,7 +120,7 @@ export default function DashboardSidebar({ isOpenSidebar, isDesktopExpanded, onC
                 {user.username}
               </Typography>
               <Typography variant="body2" sx={{ color: "rgba(255,255,255,.58)" }} noWrap>
-                {isAdmin(user) ? "Administrator" : "Receptionist"}
+                {roleLabel(user)}
               </Typography>
             </Box>}
           </AccountStyle>

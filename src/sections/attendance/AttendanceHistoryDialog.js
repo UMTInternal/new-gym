@@ -21,7 +21,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import Iconify from "../../components/Iconify";
 import EmptyState from "../../components/EmptyState";
 import { api, errorMessage, fullName } from "../../utils/api";
-import { dayString, fDuration, fLastVisit, fTime, parseDay } from "./attendanceUtils";
+import { dayString, fDuration, fLastVisit, fTime, methodLabel, parseDay } from "./attendanceUtils";
 
 const WEEKS = 12;
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
@@ -160,14 +160,35 @@ export default function AttendanceHistoryDialog({ open, onClose, member }) {
                 <EmptyState compact icon="eva:calendar-outline" title="No visits recorded yet" />
               ) : (
                 <Stack divider={<Divider flexItem />}>
-                  {data.records.slice(0, 10).map((r) => (
-                    <Stack key={r._id} direction="row" justifyContent="space-between" sx={{ py: 1.25 }}>
-                      <Typography variant="body2">{format(parseDay(r.date), "EEEE d MMMM yyyy")}</Typography>
-                      <Typography variant="body2" sx={{ color: "text.secondary", textAlign: "right" }}>
-                        {r.checkIn ? `${fTime(r.checkIn)}${r.checkOut ? ` – ${fTime(r.checkOut)} (${fDuration(r.checkIn, r.checkOut)})` : ""}` : "Present"}
-                      </Typography>
-                    </Stack>
-                  ))}
+                  {data.records.slice(0, 10).map((r) => {
+                    const ins = (r.events || []).filter((e) => e.type === "in").length;
+                    const classes = (data.classes || []).filter((c) => c.date === r.date).map((c) => c.title);
+                    return (
+                      <Box key={r._id} sx={{ py: 1.25 }}>
+                        <Stack direction="row" justifyContent="space-between">
+                          <Typography variant="body2">{format(parseDay(r.date), "EEEE d MMMM yyyy")}</Typography>
+                          <Typography variant="body2" sx={{ color: "text.secondary", textAlign: "right" }}>
+                            {r.checkIn ? `${fTime(r.checkIn)}${r.checkOut ? ` – ${fTime(r.checkOut)} (${fDuration(r.checkIn, r.checkOut)})` : ""}` : "Present"}
+                          </Typography>
+                        </Stack>
+                        <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                          {[
+                            methodLabel(r.method),
+                            ins > 1 && `came in ${ins} times`,
+                            r.override && "let in by override",
+                            classes.length && `class: ${classes.join(", ")}`,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </Typography>
+                        {(r.events || []).length > 1 && (
+                          <Typography variant="caption" component="div" sx={{ color: "text.disabled" }}>
+                            {r.events.map((e) => `${e.type === "in" ? "In" : "Out"} ${fTime(e.at)}`).join(" → ")}
+                          </Typography>
+                        )}
+                      </Box>
+                    );
+                  })}
                 </Stack>
               )}
             </Box>

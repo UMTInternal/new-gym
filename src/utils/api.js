@@ -13,8 +13,63 @@ export function getStoredUser() {
   }
 }
 
+// The gym owner or the platform super admin
 export function isAdmin(user = getStoredUser()) {
-  return !!user?.roles?.includes("ROLE_ADMIN");
+  return !!user?.roles?.some((r) => r === "ROLE_ADMIN" || r === "ROLE_SUPER_ADMIN");
+}
+
+// A member app login: sees only the member portal
+export function isMemberUser(user = getStoredUser()) {
+  return !!user?.roles?.length && user.roles.every((r) => r === "ROLE_MEMBER");
+}
+
+// Does the logged-in user's role allow this? (permissions come from sign-in / /api/auth/me;
+// the server checks them again on every request)
+export function can(permission, user = getStoredUser()) {
+  return !!user?.permissions?.includes(permission);
+}
+
+export const roleLabel = (user = getStoredUser()) => user?.roleLabels?.[0] || (isMemberUser(user) ? "Member" : "Staff");
+
+// Gym settings (currency, tax...), loaded once per session
+let settings = { currency: "INR" };
+export const getSettings = () => settings;
+export const currency = () => settings.currency || "";
+export const setSettings = (value) => {
+  settings = { ...settings, ...value };
+};
+
+// Refresh the stored user's permissions and load the gym settings (app start and after login)
+export async function loadSession() {
+  const user = getStoredUser();
+  if (!user?.accessToken) return;
+  try {
+    const me = await Axios.get(api("/api/auth/me"));
+    localStorage.setItem("user", JSON.stringify({ ...user, ...me.data }));
+    // members get the gym's details with their portal data instead
+    if (!isMemberUser(me.data)) setSettings((await Axios.get(api("/api/settings"))).data);
+  } catch (err) {
+    // offline or expired token: the 401 interceptor handles a bad login
+  }
+}
+
+// Open a PDF served by the API (needs the login token, so it is fetched rather than linked)
+export async function openPdf(path) {
+  const response = await Axios.get(api(path), { responseType: "blob" });
+  window.open(URL.createObjectURL(response.data));
+}
+
+// Save a file the API sends (with the login token) under the given name
+export async function downloadFile(path, filename) {
+  const response = await Axios.get(api(path), { responseType: "blob" });
+  const url = URL.createObjectURL(response.data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 // Every API request carries the login token

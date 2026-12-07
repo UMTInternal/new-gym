@@ -6,7 +6,7 @@ import { Button, Box, Divider, MenuItem, Typography, Avatar, IconButton } from "
 // components
 import Iconify from "../../components/Iconify";
 import MenuPopover from "../../components/MenuPopover";
-import { getStoredUser, initials, logout } from "../../utils/api";
+import { getStoredUser, initials, isMemberUser, logout } from "../../utils/api";
 
 // ----------------------------------------------------------------------
 
@@ -14,6 +14,11 @@ const MENU_OPTIONS = [
   { label: "Dashboard", icon: "eva:home-fill", linkTo: "/dashboard/app" },
   { label: "Profile", icon: "eva:person-fill", linkTo: "/dashboard/profil" },
   { label: "Settings", icon: "eva:settings-2-fill", linkTo: "/dashboard/settings" },
+];
+
+const MEMBER_MENU = [
+  { label: "My membership", icon: "eva:award-fill", linkTo: "/dashboard/my" },
+  { label: "Change password", icon: "eva:lock-fill", linkTo: "/dashboard/settings" },
 ];
 
 // ----------------------------------------------------------------------
@@ -67,7 +72,7 @@ export default function AccountPopover() {
 
         <Divider sx={{ my: 1 }} />
 
-        {MENU_OPTIONS.map((option) => (
+        {(isMemberUser(user) ? MEMBER_MENU : MENU_OPTIONS).map((option) => (
           <MenuItem
             key={option.label}
             to={option.linkTo}

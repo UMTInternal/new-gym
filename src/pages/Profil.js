@@ -6,7 +6,7 @@ import Iconify from "../components/Iconify";
 import Label from "../components/Label";
 import EmptyState from "../components/EmptyState";
 import useApiData from "../hooks/useApiData";
-import { getStoredUser, initials, isAdmin } from "../utils/api";
+import { getStoredUser, initials, isAdmin, currency, roleLabel } from "../utils/api";
 import { fNumber } from "../utils/formatNumber";
 
 export default function Profile() {
@@ -18,7 +18,7 @@ export default function Profile() {
     { icon: "eva:people-fill", label: "Members", value: fNumber(stats.membersCount || 0), to: "/dashboard/members" },
     { icon: "mdi:whistle", label: "Trainers", value: fNumber(stats.trainersCount || 0), to: "/dashboard/trainers" },
     { icon: "eva:grid-fill", label: "Sport types", value: fNumber(sports.length), to: "/dashboard/sportType" },
-    { icon: "eva:trending-up-fill", label: "Total income", value: `${fNumber(stats.totalIncome || 0)} DHS`, to: "/dashboard/payment" },
+    { icon: "eva:trending-up-fill", label: "Total income", value: `${fNumber(stats.totalIncome || 0)} ${currency()}`, to: "/dashboard/payment" },
   ];
 
   return (
@@ -35,7 +35,7 @@ export default function Profile() {
               <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
                 {user.email}
               </Typography>
-              <Label color={isAdmin(user) ? "info" : "default"}>{isAdmin(user) ? "Administrator" : "Receptionist"}</Label>
+              <Label color={isAdmin(user) ? "info" : "default"}>{roleLabel(user)}</Label>
               <Divider sx={{ my: 3 }} />
               <Button
                 fullWidth

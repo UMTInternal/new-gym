@@ -6,6 +6,7 @@ import { styled } from '@mui/material/styles';
 import DashboardNavbar from './DashboardNavbar';
 import DashboardSidebar from './DashboardSidebar';
 import ErrorBoundary from '../../components/ErrorBoundary';
+import AssistantChat from '../../components/AssistantChat';
 
 // ----------------------------------------------------------------------
 
@@ -57,6 +58,7 @@ export default function DashboardLayout() {
           <Outlet />
         </ErrorBoundary>
       </MainStyle>
+      <AssistantChat />
     </RootStyle>
   );
 }
